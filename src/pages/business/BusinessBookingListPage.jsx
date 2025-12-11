@@ -7,6 +7,7 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import EmptyState from "../../components/common/EmptyState";
 import AlertModal from "../../components/common/AlertModal";
+import { extractApiArray, extractPagination, extractErrorMessage } from "../../utils/apiUtils";
 
 const BusinessBookingListPage = () => {
   const [bookings, setBookings] = useState([]);
@@ -30,14 +31,17 @@ const BusinessBookingListPage = () => {
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const data = await businessBookingApi.getBookings({
+      const response = await businessBookingApi.getBookings({
         ...filters,
         page: currentPage,
       });
-      setBookings(data.bookings || data);
-      setTotalPages(data.totalPages || 1);
+      const bookingsData = extractApiArray(response, "bookings");
+      setBookings(bookingsData);
+      const pagination = extractPagination(response);
+      setTotalPages(pagination.totalPages);
     } catch (err) {
-      setError(err.message || "예약 목록을 불러오는데 실패했습니다.");
+      const errorMessage = extractErrorMessage(err, "예약 목록을 불러오는데 실패했습니다.");
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -64,7 +68,8 @@ const BusinessBookingListPage = () => {
       await businessBookingApi.updateBookingStatus(id, status);
       fetchBookings();
     } catch (err) {
-      setAlertModal({ isOpen: true, message: "상태 변경에 실패했습니다.", type: "error" });
+      const errorMessage = extractErrorMessage(err, "상태 변경에 실패했습니다.");
+      setAlertModal({ isOpen: true, message: errorMessage, type: "error" });
     }
   };
 

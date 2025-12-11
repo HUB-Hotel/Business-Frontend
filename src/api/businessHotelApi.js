@@ -1,27 +1,40 @@
 import axiosClient from "./axiosClient";
-import { mockHotelApi } from "./mockApi";
-
-const USE_MOCK = import.meta.env.DEV;
 
 export const businessHotelApi = {
   getMyHotel: async () => {
-    if (USE_MOCK) return mockHotelApi.getMyHotel();
     return axiosClient.get("/business/hotel");
   },
 
-  updateHotel: async (data) => {
-    if (USE_MOCK) return mockHotelApi.updateHotel(data);
+  createHotel: async (data) => {
+    return axiosClient.post("/business/hotel", data);
+  },
+
+  updateHotel: async (id, data) => {
+    // ID가 제공되면 /business/hotel/:id 사용, 없으면 /business/hotel 사용 (생성)
+    if (id) {
+      return axiosClient.put(`/business/hotel/${id}`, data);
+    }
     return axiosClient.put("/business/hotel", data);
   },
 
   updateHotelImages: async (images) => {
-    if (USE_MOCK) return mockHotelApi.updateImages(images);
     return axiosClient.put("/business/hotel/images", { images });
   },
 
   getHotelStats: async () => {
-    if (USE_MOCK) return mockHotelApi.getStats();
-    return axiosClient.get("/business/hotel/stats");
+    // 백엔드의 /business/stats/dashboard 엔드포인트 사용
+    return axiosClient.get("/business/stats/dashboard");
+  },
+
+  createAmenities: async (lodgingId, amenities) => {
+    return axiosClient.post("/business/amenities", {
+      lodging_id: lodgingId,
+      ...amenities,
+    });
+  },
+
+  updateAmenities: async (amenityId, amenities) => {
+    return axiosClient.put(`/business/amenities/${amenityId}`, amenities);
   },
 };
 
